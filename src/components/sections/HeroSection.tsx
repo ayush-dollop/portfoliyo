@@ -10,16 +10,25 @@ import {
 import {
   ArrowDownRight,
   ArrowUpRight,
+  Command,
   Download,
   MapPin,
   Send,
+  Terminal,
 } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { resumeData } from "@/data/resume";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { SpatialCanvas } from "@/components/ui/SpatialCanvas";
 import { VaporType } from "@/components/ui/VaporType";
+import {
+  openCommandPalette,
+  openDossierTerminal,
+} from "@/components/ui/CommandPalette";
+import { playUiSound } from "@/lib/sound";
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -71,10 +80,18 @@ export function HeroSection() {
       onMouseMove={handleMouseMove}
       className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-border"
     >
-      {/* Architectural Grid + Subtle Mouse Spotlight */}
+      {/* Architectural Grid + Ambient Aurora + Mouse Spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-70"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-36 left-1/2 h-[460px] w-[760px] -translate-x-1/2 rounded-full opacity-45 blur-[120px]"
+        style={{
+          background:
+            "radial-gradient(circle, var(--accent-soft) 0%, transparent 70%)",
+        }}
       />
       {!prefersReducedMotion ? (
         <motion.div
@@ -187,12 +204,13 @@ export function HeroSection() {
               </MagneticButton>
             </div>
 
-            {/* Quick Social Links */}
-            <div className="mt-6 flex flex-wrap items-center gap-5 font-mono text-xs text-text-muted">
+            {/* Quick Social Links & Interactive Triggers */}
+            <div className="mt-6 flex flex-wrap items-center gap-4 sm:gap-5 font-mono text-xs text-text-muted">
               <a
                 href={resumeData.personal.links.github}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => playUiSound("tick")}
                 className="inline-flex items-center gap-1.5 hover:text-text transition-colors"
               >
                 <GitHubIcon className="h-3.5 w-3.5 text-accent" />
@@ -203,43 +221,133 @@ export function HeroSection() {
                 href={resumeData.personal.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => playUiSound("tick")}
                 className="inline-flex items-center gap-1.5 hover:text-text transition-colors"
               >
                 <LinkedInIcon className="h-3.5 w-3.5 text-accent" />
                 <span>LinkedIn</span>
                 <ArrowUpRight className="h-3 w-3" />
               </a>
+
+              <span className="hidden sm:inline-block h-3.5 w-px bg-border-strong" />
+
+              <button
+                type="button"
+                onClick={() => openCommandPalette()}
+                data-cursor="MENU"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated/80 px-3 py-1 text-[11px] text-text-muted transition-colors hover:border-accent/60 hover:text-accent"
+              >
+                <Command className="h-3 w-3 text-accent" />
+                <span>Command Menu</span>
+                <kbd className="rounded bg-bg px-1.5 py-0.5 text-[9px] text-text-subtle border border-border">
+                  ⌘K
+                </kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openDossierTerminal()}
+                data-cursor="CLI"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated/80 px-3 py-1 text-[11px] text-text-muted transition-colors hover:border-accent/60 hover:text-accent"
+              >
+                <Terminal className="h-3 w-3 text-accent" />
+                <span>Terminal</span>
+              </button>
             </div>
           </div>
 
-          {/* Right Editorial Avatar Showcase (Instant LCP Paint, Zero Opacity Block) */}
+          {/* Right Editorial Avatar Showcase (Instant LCP Paint + 3D Layered Depth Aura) */}
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
-            <div className="group relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[380px] xl:max-w-[400px] overflow-hidden rounded-2xl border border-border bg-bg-elevated/85 p-2.5 backdrop-blur-md transition-colors hover:border-border-strong">
-              <div className="relative w-full overflow-hidden rounded-xl bg-white">
-                <Image
-                  src={resumeData.personal.avatarImage}
-                  alt={`${resumeData.personal.name} — ${resumeData.personal.role}`}
-                  width={400}
-                  height={400}
-                  sizes="(max-width: 640px) 300px, (max-width: 1024px) 340px, 400px"
-                  priority
-                  fetchPriority="high"
-                  className="block w-full h-auto max-h-[340px] sm:max-h-[380px] lg:max-h-[400px] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            <div
+              className="relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[380px] xl:max-w-[400px]"
+              style={{ perspective: "1000px" }}
+            >
+              {/* Graphic Corner Reticles */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-3 -top-3 font-mono text-xs text-accent/60"
+              >
+                +
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-3 -bottom-3 font-mono text-xs text-accent/60"
+              >
+                +
+              </span>
+
+              {/* 3D Spatial Wireframe + Particle Halo Directly Behind Image */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-14 sm:-inset-20 z-0"
+              >
+                <SpatialCanvas
+                  shape="icosahedron"
+                  interactive={false}
+                  autoSpin
+                  showParticles
+                  opacity={0.42}
+                  scale={1.18}
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 via-black/20 to-transparent"
-                />
-                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                  <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#f4f2ed] backdrop-blur-md truncate">
-                    {resumeData.personal.name}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[10px] text-[#f4f2ed] backdrop-blur-md shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    {resumeData.personal.shortLocation}
-                  </span>
-                </div>
               </div>
+
+              {/* Ambient Accent Halo */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-4 rounded-3xl opacity-55 blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 45%, var(--accent-soft), transparent 72%)",
+                }}
+              />
+              <SpotlightCard
+                tilt
+                tiltStrength={6}
+                className="group rounded-2xl border border-border bg-bg-elevated/85 p-2.5 backdrop-blur-md transition-colors hover:border-border-strong shadow-[0_24px_60px_rgba(0,0,0,0.34)]"
+              >
+                <div
+                  className="relative w-full overflow-hidden rounded-xl bg-white"
+                  style={{ transformStyle: "preserve-3d" }}
+                >
+                  <Image
+                    src={resumeData.personal.avatarImage}
+                    alt={`${resumeData.personal.name} — ${resumeData.personal.role}`}
+                    width={400}
+                    height={400}
+                    sizes="(max-width: 640px) 300px, (max-width: 1024px) 340px, 400px"
+                    priority
+                    fetchPriority="high"
+                    className="block w-full h-auto max-h-[340px] sm:max-h-[380px] lg:max-h-[400px] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+                  />
+
+                  {/* Top Floating 3D Studio Pill */}
+                  <div
+                    className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 font-mono text-[9px] uppercase tracking-widest text-[#f4f2ed] backdrop-blur-md transition-transform duration-300 group-hover:translate-y-[-2px]"
+                    style={{ transform: "translateZ(24px)" }}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                    <span>Frontend · 3D UI</span>
+                  </div>
+
+                  {/* Bottom Floating Identity Badges */}
+                  <div
+                    className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 transition-transform duration-300 group-hover:translate-y-[-2px]"
+                    style={{ transform: "translateZ(30px)" }}
+                  >
+                    <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#f4f2ed] backdrop-blur-md truncate">
+                      {resumeData.personal.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[10px] text-[#f4f2ed] backdrop-blur-md shrink-0">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
+                      {resumeData.personal.shortLocation}
+                    </span>
+                  </div>
+                </div>
+              </SpotlightCard>
             </div>
           </div>
         </div>

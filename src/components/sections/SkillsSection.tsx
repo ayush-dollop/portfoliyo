@@ -5,6 +5,8 @@ import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { resumeData, type SkillItem } from "@/data/resume";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { playUiSound } from "@/lib/sound";
 
 export function SkillsSection() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -36,7 +38,10 @@ export function SkillsSection() {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setSelectedCategory("all")}
+              onClick={() => {
+                playUiSound("tick");
+                setSelectedCategory("all");
+              }}
               className={`relative rounded-full px-4 py-2 text-xs font-medium transition-colors ${
                 selectedCategory === "all"
                   ? "text-accent-foreground"
@@ -59,7 +64,10 @@ export function SkillsSection() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => {
+                    playUiSound("tick");
+                    setSelectedCategory(cat.id);
+                  }}
                   className={`relative rounded-full px-4 py-2 text-xs font-medium transition-colors ${
                     isSelected
                       ? "text-accent-foreground"
@@ -127,47 +135,52 @@ export function SkillsSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {visibleCategories.map((category, idx) => (
             <Reveal key={category.id} delay={idx * 0.04}>
-              <div className="h-full rounded-2xl border border-border bg-bg-elevated/70 p-6 flex flex-col justify-between transition-colors hover:border-border-strong">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="font-mono text-xs text-accent">
-                      {category.index}
-                    </span>
-                    <span className="font-mono text-[11px] text-text-subtle">
-                      {category.items.length}{" "}
-                      {category.items.length === 1 ? "skill" : "skills"}
-                    </span>
+              <SpotlightCard className="h-full rounded-2xl border border-border bg-bg-elevated/70 p-6 transition-colors hover:border-border-strong">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="font-mono text-xs text-accent">
+                        {category.index}
+                      </span>
+                      <span className="font-mono text-[11px] text-text-subtle">
+                        {category.items.length}{" "}
+                        {category.items.length === 1 ? "skill" : "skills"}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-text">
+                      {category.label}
+                    </h3>
+                    <p className="mt-1.5 text-xs sm:text-sm text-text-muted leading-relaxed">
+                      {category.description}
+                    </p>
                   </div>
-                  <h3 className="text-lg font-semibold text-text">
-                    {category.label}
-                  </h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-text-muted leading-relaxed">
-                    {category.description}
-                  </p>
-                </div>
 
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {category.items.map((skill) => {
-                    const isActive = activeSkill.name === skill.name;
-                    return (
-                      <motion.button
-                        key={skill.name}
-                        type="button"
-                        whileTap={{ scale: 0.96 }}
-                        onClick={() => setActiveSkill(skill)}
-                        onMouseEnter={() => setActiveSkill(skill)}
-                        className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                          isActive
-                            ? "border-accent bg-accent-soft text-accent shadow-sm"
-                            : "border-border bg-bg text-text hover:border-border-strong"
-                        }`}
-                      >
-                        {skill.name}
-                      </motion.button>
-                    );
-                  })}
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {category.items.map((skill) => {
+                      const isActive = activeSkill.name === skill.name;
+                      return (
+                        <motion.button
+                          key={skill.name}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => {
+                            playUiSound("tick");
+                            setActiveSkill(skill);
+                          }}
+                          onMouseEnter={() => setActiveSkill(skill)}
+                          className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                            isActive
+                              ? "border-accent bg-accent-soft text-accent shadow-sm"
+                              : "border-border bg-bg text-text hover:border-border-strong"
+                          }`}
+                        >
+                          {skill.name}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              </SpotlightCard>
             </Reveal>
           ))}
         </div>

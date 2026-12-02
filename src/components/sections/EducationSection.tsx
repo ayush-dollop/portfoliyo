@@ -3,6 +3,7 @@
 import { GraduationCap, MapPin } from "lucide-react";
 import { resumeData } from "@/data/resume";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export function EducationSection() {
   return (
@@ -36,7 +37,7 @@ export function EducationSection() {
                     <GraduationCap className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-accent" />
                   </span>
 
-                  <div className="rounded-2xl border border-border bg-bg-elevated p-5 sm:p-7 transition-colors hover:border-border-strong">
+                  <SpotlightCard className="rounded-2xl border border-border bg-bg-elevated p-5 sm:p-7 transition-colors hover:border-border-strong">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <span className="font-mono text-xs text-accent">
@@ -67,7 +68,7 @@ export function EducationSection() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </SpotlightCard>
                 </div>
               </Reveal>
             ))}

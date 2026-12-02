@@ -10,6 +10,7 @@ import {
   type ThemeId,
   type ThemeOption,
 } from "@/lib/themes";
+import { playUiSound } from "@/lib/sound";
 
 const THEME_EVENT = "resume-theme-change";
 const STORAGE_KEY = "resume-theme";
@@ -41,11 +42,65 @@ export function useActiveTheme() {
     document.documentElement.setAttribute("data-theme", displayedTheme);
   }, [displayedTheme]);
 
-  const commitTheme = (next: ThemeId) => {
-    window.localStorage.setItem(STORAGE_KEY, next);
-    setPreviewTheme(null);
-    document.documentElement.setAttribute("data-theme", next);
-    window.dispatchEvent(new Event(THEME_EVENT));
+  const commitTheme = (
+    next: ThemeId,
+    origin?: { x: number; y: number }
+  ) => {
+    const apply = () => {
+      window.localStorage.setItem(STORAGE_KEY, next);
+      setPreviewTheme(null);
+      document.documentElement.setAttribute("data-theme", next);
+      window.dispatchEvent(new Event(THEME_EVENT));
+    };
+
+    playUiSound("theme");
+
+    const prefersReduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const docWithTransition = document as Document & {
+      startViewTransition?: (cb: () => void) => {
+        ready: Promise<void>;
+      };
+    };
+
+    if (
+      !prefersReduced &&
+      typeof docWithTransition.startViewTransition === "function"
+    ) {
+      const x = origin?.x ?? window.innerWidth / 2;
+      const y = origin?.y ?? 32;
+      const maxRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = docWithTransition.startViewTransition(() => {
+        apply();
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${maxRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
+    apply();
   };
 
   return {
@@ -69,7 +124,7 @@ function ThemeProportionCard({
   option: ThemeOption;
   isSelected: boolean;
   isPreviewing: boolean;
-  onSelect: () => void;
+  onSelect: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onPreviewStart?: () => void;
   onPreviewEnd?: () => void;
   layoutIdPrefix: string;
@@ -291,8 +346,8 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
                   layoutIdPrefix="desktop-theme"
                   onPreviewStart={() => setPreviewTheme(opt.id)}
                   onPreviewEnd={() => setPreviewTheme(null)}
-                  onSelect={() => {
-                    commitTheme(opt.id);
+                  onSelect={(e) => {
+                    commitTheme(opt.id, { x: e.clientX, y: e.clientY });
                     setOpen(false);
                   }}
                 />
@@ -327,7 +382,7 @@ export function MobileThemeGrid() {
             isSelected={theme === opt.id}
             isPreviewing={false}
             layoutIdPrefix="mobile-theme"
-            onSelect={() => commitTheme(opt.id)}
+            onSelect={(e) => commitTheme(opt.id, { x: e.clientX, y: e.clientY })}
           />
         ))}
       </div>

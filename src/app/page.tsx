@@ -3,6 +3,7 @@ import { ClientEffects } from "@/components/ui/ClientEffects";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { Navbar } from "@/components/layout/Navbar";
 import { HeroSection } from "@/components/sections/HeroSection";
+import { TechMarquee } from "@/components/ui/TechMarquee";
 import { AboutSection } from "@/components/sections/AboutSection";
 
 const SkillsSection = dynamic(() =>
@@ -36,6 +37,7 @@ export default function HomePage() {
       <Navbar />
       <main id="main-content" className="relative">
         <HeroSection />
+        <TechMarquee />
         <AboutSection />
         <div className="section-lazy">
           <SkillsSection />

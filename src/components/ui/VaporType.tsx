@@ -57,21 +57,23 @@ export function VaporType({
                 return (
                   <motion.span
                     key={`${char}-${charIdx}`}
-                    initial={{ opacity: 0, x: -6 }}
+                    initial={{ opacity: 0, x: -5, y: 5, filter: "blur(6px)" }}
                     animate={
                       shouldReveal
                         ? {
                             opacity: 1,
                             x: 0,
+                            y: 0,
+                            filter: "blur(0px)",
                             transition: {
-                              duration: 0.3,
+                              duration: 0.42,
                               delay: printDelay,
                               ease: [0.22, 1, 0.36, 1],
                             },
                           }
-                        : { opacity: 0, x: -6 }
+                        : { opacity: 0, x: -5, y: 5, filter: "blur(6px)" }
                     }
-                    className="inline-block"
+                    className="inline-block will-change-[transform,opacity,filter]"
                   >
                     {char}
                   </motion.span>

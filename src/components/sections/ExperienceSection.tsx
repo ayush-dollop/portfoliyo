@@ -5,6 +5,7 @@ import { Calendar, CheckCircle2, MapPin } from "lucide-react";
 import { useRef } from "react";
 import { resumeData } from "@/data/resume";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 export function ExperienceSection() {
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -61,7 +62,7 @@ export function ExperienceSection() {
                     <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-accent" />
                   </span>
 
-                  <div className="rounded-2xl border border-border bg-bg-elevated p-6 sm:p-8 transition-colors hover:border-border-strong">
+                  <SpotlightCard className="rounded-2xl border border-border bg-bg-elevated p-6 sm:p-8 transition-colors hover:border-border-strong">
                     <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-border pb-5">
                       <div>
                         <div className="flex flex-wrap items-center gap-2.5 mb-2">
@@ -123,7 +124,7 @@ export function ExperienceSection() {
                         </span>
                       ))}
                     </div>
-                  </div>
+                  </SpotlightCard>
                 </article>
               </Reveal>
             ))}

@@ -1,11 +1,29 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, FileText, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Command,
+  FileText,
+  Terminal,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { resumeData } from "@/data/resume";
 import { MobileThemeGrid, ThemeToggle } from "@/components/ui/ThemeToggle";
+import {
+  openCommandPalette,
+  openDossierTerminal,
+} from "@/components/ui/CommandPalette";
+import {
+  isSoundEnabled,
+  playUiSound,
+  setSoundEnabled,
+  subscribeSound,
+} from "@/lib/sound";
 
 const NAV_ITEMS = [
   { id: "about", label: "About" },
@@ -20,10 +38,21 @@ const SCROLLED_ITEMS = [{ id: "hero", label: "Intro" }, ...NAV_ITEMS];
 
 export function Navbar() {
   const prefersReducedMotion = useReducedMotion();
+  const soundOn = useSyncExternalStore(
+    subscribeSound,
+    isSoundEnabled,
+    () => false
+  );
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [scrolled, setScrolled] = useState(false);
   const [hoveredDot, setHoveredDot] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    if (next) playUiSound("pop");
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -247,6 +276,37 @@ export function Navbar() {
 
             {/* Right Controls */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => openCommandPalette()}
+                aria-label="Open command palette"
+                data-cursor="⌘K"
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated text-text-muted transition-colors hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  scrolled ? "h-8 px-2" : "h-9 px-2.5"
+                }`}
+              >
+                <Command className="h-3 w-3 text-accent" />
+                {!scrolled ? (
+                  <span className="font-mono text-[10px]">⌘K</span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleSound}
+                aria-label={soundOn ? "Mute UI sounds" : "Enable UI sounds"}
+                data-cursor={soundOn ? "MUTE" : "AUDIO"}
+                className={`inline-flex items-center justify-center rounded-full border border-border bg-bg-elevated text-text-muted transition-colors hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  scrolled ? "h-8 w-8" : "h-9 w-9"
+                }`}
+              >
+                {soundOn ? (
+                  <Volume2 className="h-3.5 w-3.5 text-accent" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5" />
+                )}
+              </button>
+
               <ThemeToggle compact={scrolled} />
 
               <Link
@@ -341,6 +401,30 @@ export function Navbar() {
               </div>
 
               <div className="flex flex-col gap-3 pt-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openCommandPalette();
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-bg-elevated px-3 py-2.5 font-mono text-xs text-text"
+                  >
+                    <Command className="h-3.5 w-3.5 text-accent" />
+                    <span>Command ⌘K</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openDossierTerminal();
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-bg-elevated px-3 py-2.5 font-mono text-xs text-text"
+                  >
+                    <Terminal className="h-3.5 w-3.5 text-accent" />
+                    <span>Terminal</span>
+                  </button>
+                </div>
                 <MobileThemeGrid />
                 <Link
                   href="/resume"

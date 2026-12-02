@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Loader2,
   Mail,
   MapPin,
   Phone,
@@ -15,6 +16,8 @@ import { useState, type FormEvent } from "react";
 import { resumeData } from "@/data/resume";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { playUiSound } from "@/lib/sound";
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
@@ -25,11 +28,14 @@ export function ContactSection() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [deliveredViaApi, setDeliveredViaApi] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(resumeData.personal.email);
+      playUiSound("success");
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -37,7 +43,7 @@ export function ContactSection() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -50,7 +56,33 @@ export function ContactSection() {
       return;
     }
 
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formState),
+      });
+      const data = (await res.json()) as {
+        delivered?: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        setError(data.error ?? "Please verify your details and try again.");
+        setSubmitting(false);
+        return;
+      }
+      setDeliveredViaApi(Boolean(data.delivered));
+      playUiSound("success");
+      setSubmitted(true);
+    } catch {
+      // Fallback smoothly to mailto confirmation if offline
+      setDeliveredViaApi(false);
+      playUiSound("pop");
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const mailtoHref = `mailto:${resumeData.personal.email}?subject=${encodeURIComponent(
@@ -74,7 +106,7 @@ export function ContactSection() {
           {/* Left Direct Channels */}
           <div className="lg:col-span-5 space-y-4">
             <Reveal>
-              <div className="rounded-2xl border border-border bg-bg-elevated p-6">
+              <SpotlightCard className="rounded-2xl border border-border bg-bg-elevated p-6">
                 <div className="font-mono text-[11px] uppercase tracking-widest text-accent mb-4">
                   Direct Contact
                 </div>
@@ -138,7 +170,7 @@ export function ContactSection() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </SpotlightCard>
             </Reveal>
 
             {/* Social Links */}
@@ -182,7 +214,7 @@ export function ContactSection() {
           {/* Right Contact Form */}
           <div className="lg:col-span-7">
             <Reveal delay={0.06}>
-              <div className="rounded-2xl border border-border bg-bg-elevated p-6 sm:p-8">
+              <SpotlightCard className="rounded-2xl border border-border bg-bg-elevated p-6 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 mb-6">
                   <div>
                     <h3 className="text-lg font-semibold text-text">
@@ -211,12 +243,14 @@ export function ContactSection() {
                       <Check className="h-5 w-5" />
                     </div>
                     <h4 className="mt-4 text-lg font-semibold text-text">
-                      Message Ready to Deliver
+                      {deliveredViaApi
+                        ? "Message Delivered"
+                        : "Message Ready to Deliver"}
                     </h4>
                     <p className="mt-1.5 text-sm text-text-muted max-w-md mx-auto">
-                      Thank you, {formState.name}. Click below to send this
-                      message directly via your mail client, or reset to compose
-                      another note.
+                      {deliveredViaApi
+                        ? `Thank you, ${formState.name}. Your inquiry has been sent and I will reply shortly.`
+                        : `Thank you, ${formState.name}. Click below to send this message directly via your mail client, or reset to compose another note.`}
                     </p>
                     <div className="mt-5 flex flex-wrap justify-center gap-3">
                       <a
@@ -338,16 +372,21 @@ export function ContactSection() {
                       </span>
                       <MagneticButton
                         type="submit"
+                        disabled={submitting}
                         data-cursor="SEND"
-                        className="inline-flex items-center gap-2 rounded-full bg-text px-6 py-3 text-sm font-medium text-bg transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                        className="inline-flex items-center gap-2 rounded-full bg-text px-6 py-3 text-sm font-medium text-bg transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60"
                       >
-                        <span>Send Message</span>
-                        <Send className="h-3.5 w-3.5" />
+                        <span>{submitting ? "Sending..." : "Send Message"}</span>
+                        {submitting ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Send className="h-3.5 w-3.5" />
+                        )}
                       </MagneticButton>
                     </div>
                   </form>
                 )}
-              </div>
+              </SpotlightCard>
             </Reveal>
           </div>
         </div>

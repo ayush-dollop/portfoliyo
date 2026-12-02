@@ -5,6 +5,7 @@ import { Code2, Layers, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { resumeData } from "@/data/resume";
 import { Reveal, SectionHeading } from "@/components/ui/Reveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
 const PILLARS = [
   {
@@ -111,7 +112,7 @@ export function AboutSection() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               {resumeData.stats.map((stat, idx) => (
                 <Reveal key={stat.label} delay={0.1 + idx * 0.06}>
-                  <div className="h-full rounded-2xl border border-border bg-bg-elevated/60 p-5 transition-colors hover:border-border-strong">
+                  <SpotlightCard className="h-full rounded-2xl border border-border bg-bg-elevated/60 p-5 transition-colors hover:border-border-strong">
                     <div className="font-mono text-3xl sm:text-4xl font-semibold tracking-tight text-text">
                       <AnimatedStatValue value={stat.value} />
                     </div>
@@ -121,7 +122,7 @@ export function AboutSection() {
                     <p className="mt-1.5 text-xs text-text-muted leading-relaxed">
                       {stat.detail}
                     </p>
-                  </div>
+                  </SpotlightCard>
                 </Reveal>
               ))}
             </div>
@@ -136,21 +137,22 @@ export function AboutSection() {
                   <motion.div
                     whileHover={{ y: -2 }}
                     transition={{ duration: 0.2 }}
-                    className="group rounded-2xl border border-border bg-bg-elevated p-5 sm:p-6 transition-colors hover:border-border-strong"
                   >
-                    <div className="flex items-start gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-bg text-accent transition-colors group-hover:border-accent/40 group-hover:bg-accent-soft">
-                        <Icon className="h-4 w-4" />
+                    <SpotlightCard className="group rounded-2xl border border-border bg-bg-elevated p-5 sm:p-6 transition-colors hover:border-border-strong">
+                      <div className="flex items-start gap-4">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-bg text-accent transition-colors group-hover:border-accent/40 group-hover:bg-accent-soft">
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <h3 className="text-base font-semibold text-text">
+                            {pillar.title}
+                          </h3>
+                          <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
+                            {pillar.text}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-base font-semibold text-text">
-                          {pillar.title}
-                        </h3>
-                        <p className="mt-1.5 text-sm text-text-muted leading-relaxed">
-                          {pillar.text}
-                        </p>
-                      </div>
-                    </div>
+                    </SpotlightCard>
                   </motion.div>
                 </Reveal>
               );
