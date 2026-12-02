@@ -29,6 +29,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ayush-maali-portfolio.vercel.app"),
   title: `${resumeData.personal.name} — ${resumeData.personal.role}`,
   description: resumeData.personal.summary,
   keywords: [
@@ -60,6 +61,19 @@ export const viewport: Viewport = {
   ],
 };
 
+const THEME_INIT_SCRIPT = `
+(function () {
+  try {
+    var raw = window.localStorage.getItem("resume-theme");
+    var t = raw === "light" || raw === "paper" ? "paper"
+      : raw === "cobalt" ? "cobalt"
+      : raw === "amber" ? "amber"
+      : "carbon";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -71,7 +85,13 @@ export default function RootLayout({
       className={`${jakarta.variable} ${instrument.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen antialiased selection:bg-accent selection:text-accent-foreground">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body
+        className="min-h-screen antialiased selection:bg-accent selection:text-accent-foreground"
+        suppressHydrationWarning
+      >
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

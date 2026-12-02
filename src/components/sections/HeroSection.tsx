@@ -5,9 +5,7 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
-  useTransform,
 } from "framer-motion";
 import {
   ArrowDownRight,
@@ -21,6 +19,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { resumeData } from "@/data/resume";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { VaporType } from "@/components/ui/VaporType";
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -31,12 +30,6 @@ export function HeroSection() {
   const mouseY = useMotionValue(0);
   const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24 });
   const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24 });
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-  const bgParallax = useTransform(scrollYProgress, [0, 1], [0, 90]);
 
   const spotlight = useMotionTemplate`radial-gradient(520px circle at ${smoothX}px ${smoothY}px, var(--accent-soft), transparent 72%)`;
 
@@ -79,9 +72,8 @@ export function HeroSection() {
       className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden pt-24 sm:pt-28 pb-8 sm:pb-10 border-b border-border"
     >
       {/* Architectural Grid + Subtle Mouse Spotlight */}
-      <motion.div
+      <div
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { y: bgParallax }}
         className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-70"
       />
       {!prefersReducedMotion ? (
@@ -103,7 +95,7 @@ export function HeroSection() {
           {/* Availability Indicator */}
           <div className="inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-bg-elevated/90 px-3.5 py-1.5 backdrop-blur-md">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+              <span className="motion-reduce:animate-none animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
             <span className="font-mono text-[11px] sm:text-xs text-text">
@@ -140,44 +132,31 @@ export function HeroSection() {
             </motion.p>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] xl:text-[5rem] font-semibold tracking-tight text-text leading-[0.98]">
-              <span className="block overflow-hidden pb-1">
-                <motion.span
-                  className="block"
-                  initial={prefersReducedMotion ? false : { y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.12 }}
-                >
-                  {resumeData.personal.name}
-                </motion.span>
+              <span className="block pb-1">
+                <VaporType
+                  text={resumeData.personal.name}
+                  delay={0}
+                  wordStagger={0.12}
+                  charStagger={0.012}
+                />
               </span>
-              <span className="block overflow-hidden pb-2">
-                <motion.span
-                  className="block font-serif italic font-normal text-text-muted"
-                  initial={prefersReducedMotion ? false : { y: "100%" }}
-                  animate={{ y: 0 }}
-                  transition={{ duration: 0.75, delay: 0.22 }}
-                >
-                  {resumeData.personal.role}.
-                </motion.span>
+              <span className="block pb-2">
+                <VaporType
+                  text={`${resumeData.personal.role}.`}
+                  delay={0.22}
+                  wordStagger={0.12}
+                  charStagger={0.012}
+                  className="font-serif italic font-normal text-text-muted"
+                />
               </span>
             </h1>
 
-            <motion.p
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.34 }}
-              className="mt-5 max-w-xl text-base sm:text-lg text-text-muted leading-relaxed"
-            >
+            <p className="mt-5 max-w-xl text-base sm:text-lg text-text-muted leading-relaxed">
               {resumeData.personal.tagline}
-            </motion.p>
+            </p>
 
             {/* Primary CTAs */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.44 }}
-              className="mt-7 flex flex-wrap items-center gap-3"
-            >
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <MagneticButton
                 onClick={() => scrollTo("projects")}
                 data-cursor="EXPLORE"
@@ -206,15 +185,10 @@ export function HeroSection() {
                 <Send className="h-3.5 w-3.5" />
                 <span>Contact Me</span>
               </MagneticButton>
-            </motion.div>
+            </div>
 
             {/* Quick Social Links */}
-            <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.52 }}
-              className="mt-6 flex flex-wrap items-center gap-5 font-mono text-xs text-text-muted"
-            >
+            <div className="mt-6 flex flex-wrap items-center gap-5 font-mono text-xs text-text-muted">
               <a
                 href={resumeData.personal.links.github}
                 target="_blank"
@@ -235,44 +209,39 @@ export function HeroSection() {
                 <span>LinkedIn</span>
                 <ArrowUpRight className="h-3 w-3" />
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Right Editorial Portrait Showcase (Taller, Auto-Adaptive) */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.4 }}
-            className="lg:col-span-5"
-          >
-            <div className="group relative mx-auto w-full max-w-[440px] lg:max-w-none overflow-hidden rounded-2xl border border-border bg-bg-elevated/85 p-2.5 backdrop-blur-md transition-colors hover:border-border-strong">
-              <div className="relative w-full overflow-hidden rounded-xl bg-bg-subtle">
+          {/* Right Editorial Avatar Showcase (Instant LCP Paint, Zero Opacity Block) */}
+          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+            <div className="group relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[380px] xl:max-w-[400px] overflow-hidden rounded-2xl border border-border bg-bg-elevated/85 p-2.5 backdrop-blur-md transition-colors hover:border-border-strong">
+              <div className="relative w-full overflow-hidden rounded-xl bg-white">
                 <Image
                   src={resumeData.personal.avatarImage}
                   alt={`${resumeData.personal.name} — ${resumeData.personal.role}`}
-                  width={0}
-                  height={0}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 440px, 460px"
+                  width={400}
+                  height={400}
+                  sizes="(max-width: 640px) 300px, (max-width: 1024px) 340px, 400px"
                   priority
-                  style={{ width: "100%", height: "auto" }}
-                  className="block w-full h-auto max-h-[420px] sm:max-h-[470px] lg:max-h-[500px] xl:max-h-[540px] object-cover object-[50%_18%] transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  fetchPriority="high"
+                  className="block w-full h-auto max-h-[340px] sm:max-h-[380px] lg:max-h-[400px] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 via-black/20 to-transparent"
                 />
                 <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
                   <span className="rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#f4f2ed] backdrop-blur-md truncate">
                     {resumeData.personal.name}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[10px] text-[#3ecf8e] backdrop-blur-md shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#3ecf8e]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[10px] text-[#f4f2ed] backdrop-blur-md shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                     {resumeData.personal.shortLocation}
                   </span>
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 

@@ -38,23 +38,36 @@ export function CustomCursor() {
   useEffect(() => {
     if (prefersReducedMotion || !isFinePointer) return;
 
+    let rafId = 0;
+    let lastX = -100;
+    let lastY = -100;
+    let lastTarget: EventTarget | null = null;
+
     const handleMove = (e: MouseEvent) => {
-      mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
-      setVisible(true);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastTarget = e.target;
 
-      const target = e.target as HTMLElement | null;
-      const interactive = target?.closest(
-        "[data-cursor], a, button, input, textarea, [role='button']"
-      ) as HTMLElement | null;
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        mouseX.set(lastX);
+        mouseY.set(lastY);
+        setVisible(true);
 
-      if (interactive) {
-        setIsPointer(true);
-        setCursorLabel(interactive.getAttribute("data-cursor"));
-      } else {
-        setIsPointer(false);
-        setCursorLabel(null);
-      }
+        const target = lastTarget as HTMLElement | null;
+        const interactive = target?.closest(
+          "[data-cursor], a, button, input, textarea, [role='button']"
+        ) as HTMLElement | null;
+
+        if (interactive) {
+          setIsPointer(true);
+          setCursorLabel(interactive.getAttribute("data-cursor"));
+        } else {
+          setIsPointer(false);
+          setCursorLabel(null);
+        }
+      });
     };
 
     const handleLeave = () => setVisible(false);
@@ -63,6 +76,7 @@ export function CustomCursor() {
     document.addEventListener("mouseleave", handleLeave);
 
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", handleMove);
       document.removeEventListener("mouseleave", handleLeave);
     };

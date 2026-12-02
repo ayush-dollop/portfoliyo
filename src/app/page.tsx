@@ -1,29 +1,57 @@
-import { CustomCursor } from "@/components/ui/CustomCursor";
+import dynamic from "next/dynamic";
+import { ClientEffects } from "@/components/ui/ClientEffects";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
-import { SkillsSection } from "@/components/sections/SkillsSection";
-import { ExperienceSection } from "@/components/sections/ExperienceSection";
-import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { EducationSection } from "@/components/sections/EducationSection";
-import { ContactSection } from "@/components/sections/ContactSection";
+
+const SkillsSection = dynamic(() =>
+  import("@/components/sections/SkillsSection").then((m) => m.SkillsSection)
+);
+const ExperienceSection = dynamic(() =>
+  import("@/components/sections/ExperienceSection").then(
+    (m) => m.ExperienceSection
+  )
+);
+const ProjectsSection = dynamic(() =>
+  import("@/components/sections/ProjectsSection").then((m) => m.ProjectsSection)
+);
+const EducationSection = dynamic(() =>
+  import("@/components/sections/EducationSection").then(
+    (m) => m.EducationSection
+  )
+);
+const ContactSection = dynamic(() =>
+  import("@/components/sections/ContactSection").then((m) => m.ContactSection)
+);
+const Footer = dynamic(() =>
+  import("@/components/layout/Footer").then((m) => m.Footer)
+);
 
 export default function HomePage() {
   return (
     <>
       <ScrollProgress />
-      <CustomCursor />
+      <ClientEffects />
       <Navbar />
       <main id="main-content" className="relative">
         <HeroSection />
         <AboutSection />
-        <SkillsSection />
-        <ExperienceSection />
-        <ProjectsSection />
-        <EducationSection />
-        <ContactSection />
+        <div className="section-lazy">
+          <SkillsSection />
+        </div>
+        <div className="section-lazy">
+          <ExperienceSection />
+        </div>
+        <div className="section-lazy">
+          <ProjectsSection />
+        </div>
+        <div className="section-lazy">
+          <EducationSection />
+        </div>
+        <div className="section-lazy">
+          <ContactSection />
+        </div>
       </main>
       <Footer />
     </>

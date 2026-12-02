@@ -5,7 +5,7 @@ import { ArrowUpRight, FileText, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { resumeData } from "@/data/resume";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { MobileThemeGrid, ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV_ITEMS = [
   { id: "about", label: "About" },
@@ -112,8 +112,10 @@ export function Navbar() {
                 {resumeData.personal.initials}
               </span>
               <span
-                className={`hidden sm:inline font-medium tracking-tight text-text transition-all ${
-                  scrolled ? "text-xs md:text-[13px]" : "text-sm"
+                className={`font-medium tracking-tight text-text transition-all ${
+                  scrolled
+                    ? "hidden sm:inline text-xs md:text-[13px]"
+                    : "hidden sm:inline md:hidden lg:inline text-sm"
                 }`}
               >
                 {resumeData.personal.name}
@@ -133,7 +135,7 @@ export function Navbar() {
                         e.preventDefault();
                         handleNavClick(item.id);
                       }}
-                      className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`relative px-2.5 lg:px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isActive ? "text-text" : "text-text-muted hover:text-text"
                       }`}
                     >
@@ -245,7 +247,7 @@ export function Navbar() {
 
             {/* Right Controls */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <ThemeToggle />
+              <ThemeToggle compact={scrolled} />
 
               <Link
                 href="/resume"
@@ -297,9 +299,9 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 md:hidden bg-bg/90 backdrop-blur-xl"
+            className="fixed inset-0 z-50 md:hidden bg-bg/95 backdrop-blur-xl overflow-y-auto"
           >
-            <div className="flex h-full flex-col justify-between p-6">
+            <div className="flex min-h-full flex-col justify-between gap-6 p-6">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs uppercase tracking-widest text-text-muted">
                   Navigation
@@ -338,7 +340,8 @@ export function Navbar() {
                 ))}
               </div>
 
-              <div className="flex flex-col gap-3 pt-4">
+              <div className="flex flex-col gap-3 pt-2">
+                <MobileThemeGrid />
                 <Link
                   href="/resume"
                   onClick={() => setMobileOpen(false)}

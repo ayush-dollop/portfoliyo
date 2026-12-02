@@ -106,7 +106,7 @@ export const resumeData: ResumeData = {
     timezone: "Asia/Kolkata",
     phone: "+91 6267483174",
     email: "ayushoon431@gmail.com",
-    avatarImage: "/ayushimg.jpeg",
+    avatarImage: "/avater.jpg",
     resumePdfPath: "/Ayush-Maali-Resume.pdf",
     links: {
       // Replace with your exact profile handles if needed
