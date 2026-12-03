@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { resumeData } from "@/data/resume";
 import { MobileThemeGrid, ThemeToggle } from "@/components/ui/ThemeToggle";
 import {
@@ -22,6 +22,7 @@ import {
   isSoundEnabled,
   playUiSound,
   setSoundEnabled,
+  speakSection,
   subscribeSound,
 } from "@/lib/sound";
 
@@ -47,11 +48,48 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hoveredDot, setHoveredDot] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const hasInteractedRef = useRef(false);
+  const lastSpokenSectionRef = useRef<string>("hero");
+
+  useEffect(() => {
+    const markInteracted = () => {
+      hasInteractedRef.current = true;
+    };
+    window.addEventListener("pointerdown", markInteracted, {
+      passive: true,
+      once: true,
+    });
+    window.addEventListener("keydown", markInteracted, {
+      passive: true,
+      once: true,
+    });
+    return () => {
+      window.removeEventListener("pointerdown", markInteracted);
+      window.removeEventListener("keydown", markInteracted);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!soundOn || !hasInteractedRef.current) return;
+    if (activeSection === lastSpokenSectionRef.current) return;
+
+    const timer = window.setTimeout(() => {
+      lastSpokenSectionRef.current = activeSection;
+      speakSection(activeSection);
+    }, 180);
+
+    return () => window.clearTimeout(timer);
+  }, [activeSection, soundOn]);
 
   const toggleSound = () => {
+    hasInteractedRef.current = true;
     const next = !soundOn;
     setSoundEnabled(next);
-    if (next) playUiSound("pop");
+    if (next) {
+      playUiSound("pop");
+      lastSpokenSectionRef.current = activeSection;
+      speakSection(activeSection);
+    }
   };
 
   useEffect(() => {
@@ -92,6 +130,7 @@ export function Navbar() {
   }, [mobileOpen]);
 
   const handleNavClick = (id: string) => {
+    hasInteractedRef.current = true;
     setMobileOpen(false);
     const el = document.getElementById(id);
     if (el) {
