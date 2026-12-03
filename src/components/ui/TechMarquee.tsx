@@ -53,6 +53,34 @@ function MarqueeChip({
   );
 }
 
+function MarqueeTrackHalf({
+  items,
+  prefix,
+  isDuplicateHalf = false,
+}: {
+  items: string[];
+  prefix: string;
+  isDuplicateHalf?: boolean;
+}) {
+  // Repeat items 3x per half so even 2560px+ ultrawide screens never show an empty tail
+  const repeated = [...items, ...items, ...items];
+
+  return (
+    <div
+      aria-hidden={isDuplicateHalf ? true : undefined}
+      className="flex shrink-0 items-center gap-3 pr-3"
+    >
+      {repeated.map((item, idx) => (
+        <MarqueeChip
+          key={`${prefix}-${item}-${idx}`}
+          label={item}
+          duplicate={isDuplicateHalf || idx >= items.length}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function TechMarquee() {
   const prefersReducedMotion = useReducedMotion();
 
@@ -87,22 +115,14 @@ export function TechMarquee() {
       />
 
       <div className="space-y-3">
-        <div className="flex w-max gap-3 animate-marquee-left">
-          {ROW_ONE.map((item, idx) => (
-            <MarqueeChip key={`r1-a-${item}-${idx}`} label={item} />
-          ))}
-          {ROW_ONE.map((item, idx) => (
-            <MarqueeChip key={`r1-b-${item}-${idx}`} label={item} duplicate />
-          ))}
+        <div className="flex w-max animate-marquee-left">
+          <MarqueeTrackHalf items={ROW_ONE} prefix="r1-a" />
+          <MarqueeTrackHalf items={ROW_ONE} prefix="r1-b" isDuplicateHalf />
         </div>
 
-        <div className="flex w-max gap-3 animate-marquee-right">
-          {ROW_TWO.map((item, idx) => (
-            <MarqueeChip key={`r2-a-${item}-${idx}`} label={item} />
-          ))}
-          {ROW_TWO.map((item, idx) => (
-            <MarqueeChip key={`r2-b-${item}-${idx}`} label={item} duplicate />
-          ))}
+        <div className="flex w-max animate-marquee-right">
+          <MarqueeTrackHalf items={ROW_TWO} prefix="r2-a" />
+          <MarqueeTrackHalf items={ROW_TWO} prefix="r2-b" isDuplicateHalf />
         </div>
       </div>
     </section>

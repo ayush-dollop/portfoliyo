@@ -150,11 +150,11 @@ body {
 }
 
 .animate-marquee-left {
-  animation: marquee-left 34s linear infinite;
+  animation: marquee-left 72s linear infinite;
 }
 
 .animate-marquee-right {
-  animation: marquee-right 38s linear infinite;
+  animation: marquee-right 78s linear infinite;
 }
 
 .marquee-group:hover .animate-marquee-left,
