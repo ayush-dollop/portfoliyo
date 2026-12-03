@@ -25,7 +25,13 @@ const ROW_TWO = [
   "Figma to Code",
 ];
 
-function MarqueeChip({ label }: { label: string }) {
+function MarqueeChip({
+  label,
+  duplicate = false,
+}: {
+  label: string;
+  duplicate?: boolean;
+}) {
   const scrollToSkills = () => {
     playUiSound("tick");
     const el = document.getElementById("skills");
@@ -36,6 +42,8 @@ function MarqueeChip({ label }: { label: string }) {
     <button
       type="button"
       onClick={scrollToSkills}
+      tabIndex={duplicate ? -1 : undefined}
+      aria-hidden={duplicate ? true : undefined}
       data-cursor="STACK"
       className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-bg-elevated/85 px-4 py-2 font-mono text-xs text-text-muted transition-all hover:border-accent/60 hover:bg-accent-soft hover:text-text"
     >
@@ -80,14 +88,20 @@ export function TechMarquee() {
 
       <div className="space-y-3">
         <div className="flex w-max gap-3 animate-marquee-left">
-          {[...ROW_ONE, ...ROW_ONE].map((item, idx) => (
-            <MarqueeChip key={`r1-${item}-${idx}`} label={item} />
+          {ROW_ONE.map((item, idx) => (
+            <MarqueeChip key={`r1-a-${item}-${idx}`} label={item} />
+          ))}
+          {ROW_ONE.map((item, idx) => (
+            <MarqueeChip key={`r1-b-${item}-${idx}`} label={item} duplicate />
           ))}
         </div>
 
         <div className="flex w-max gap-3 animate-marquee-right">
-          {[...ROW_TWO, ...ROW_TWO].map((item, idx) => (
-            <MarqueeChip key={`r2-${item}-${idx}`} label={item} />
+          {ROW_TWO.map((item, idx) => (
+            <MarqueeChip key={`r2-a-${item}-${idx}`} label={item} />
+          ))}
+          {ROW_TWO.map((item, idx) => (
+            <MarqueeChip key={`r2-b-${item}-${idx}`} label={item} duplicate />
           ))}
         </div>
       </div>

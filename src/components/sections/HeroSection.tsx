@@ -150,19 +150,12 @@ export function HeroSection() {
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] xl:text-[5rem] font-semibold tracking-tight text-text leading-[0.98]">
               <span className="block pb-1">
-                <VaporType
-                  text={resumeData.personal.name}
-                  delay={0}
-                  wordStagger={0.12}
-                  charStagger={0.012}
-                />
+                <VaporType text={resumeData.personal.name} instantLcp />
               </span>
               <span className="block pb-2">
                 <VaporType
                   text={`${resumeData.personal.role}.`}
-                  delay={0.22}
-                  wordStagger={0.12}
-                  charStagger={0.012}
+                  instantLcp
                   className="font-serif italic font-normal text-text-muted"
                 />
               </span>

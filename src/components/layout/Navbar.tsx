@@ -164,7 +164,7 @@ export function Navbar() {
                         e.preventDefault();
                         handleNavClick(item.id);
                       }}
-                      className={`relative px-2.5 lg:px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`relative px-2 lg:px-3.5 py-1.5 text-[11px] lg:text-xs font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         isActive ? "text-text" : "text-text-muted hover:text-text"
                       }`}
                     >
@@ -217,7 +217,7 @@ export function Navbar() {
                         className={`relative flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                           isActive
                             ? "bg-bg-subtle/95 border border-border-strong px-3.5 py-1.5 text-xs font-medium text-text shadow-sm"
-                            : "h-7 w-5 text-text-subtle hover:text-text"
+                            : "h-7 w-6 text-text-subtle hover:text-text"
                         }`}
                       >
                         {isActive ? (
@@ -281,13 +281,13 @@ export function Navbar() {
                 onClick={() => openCommandPalette()}
                 aria-label="Open command palette"
                 data-cursor="⌘K"
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-bg-elevated text-text-muted transition-colors hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  scrolled ? "h-8 px-2" : "h-9 px-2.5"
+                className={`hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full border border-border bg-bg-elevated text-text-muted transition-colors hover:border-border-strong hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  scrolled ? "h-8 w-8" : "h-9 w-9 lg:w-auto lg:px-2.5"
                 }`}
               >
                 <Command className="h-3 w-3 text-accent" />
                 {!scrolled ? (
-                  <span className="font-mono text-[10px]">⌘K</span>
+                  <span className="hidden lg:inline font-mono text-[10px]">⌘K</span>
                 ) : null}
               </button>
 

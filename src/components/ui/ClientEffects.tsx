@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 
 const CustomCursor = dynamic(
   () => import("@/components/ui/CustomCursor").then((m) => m.CustomCursor),
@@ -25,12 +26,58 @@ const RobotAssistant = dynamic(
 );
 
 export function ClientEffects() {
+  const [effectsReady, setEffectsReady] = useState(false);
+
+  useEffect(() => {
+    let activated = false;
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      setEffectsReady(true);
+    };
+
+    // Activate immediately on first user interaction so real visitors never wait
+    window.addEventListener("pointerdown", activate, { passive: true, once: true });
+    window.addEventListener("keydown", activate, { passive: true, once: true });
+    window.addEventListener("scroll", activate, { passive: true, once: true });
+    window.addEventListener("open-command-palette", activate, { once: true });
+    window.addEventListener("open-dossier-terminal", activate, { once: true });
+
+    // Otherwise mount gracefully after initial paint & browser idle
+    let idleHandle: number | null = null;
+    let timerHandle: number | null = null;
+
+    if (typeof window.requestIdleCallback === "function") {
+      idleHandle = window.requestIdleCallback(
+        () => {
+          timerHandle = window.setTimeout(activate, 1200);
+        },
+        { timeout: 2200 }
+      );
+    } else {
+      timerHandle = window.setTimeout(activate, 1600);
+    }
+
+    return () => {
+      window.removeEventListener("pointerdown", activate);
+      window.removeEventListener("keydown", activate);
+      window.removeEventListener("scroll", activate);
+      if (
+        idleHandle !== null &&
+        typeof window.cancelIdleCallback === "function"
+      ) {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timerHandle !== null) {
+        window.clearTimeout(timerHandle);
+      }
+    };
+  }, []);
+
+  if (!effectsReady) return null;
+
   return (
     <>
-      <div
-        aria-hidden="true"
-        className="bg-noise-overlay pointer-events-none fixed inset-0 z-[75] opacity-[0.025]"
-      />
       <CustomCursor />
       <CommandPalette />
       <DossierTerminal />

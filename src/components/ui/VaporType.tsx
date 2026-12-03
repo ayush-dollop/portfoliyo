@@ -10,19 +10,21 @@ interface VaporTypeProps {
   delay?: number;
   /** Delay step between consecutive words (seconds). */
   wordStagger?: number;
-  /** Delay step between characters inside a word (seconds). */
+  /** Kept for API compatibility; word-level reveal minimizes DOM/compositor overhead. */
   charStagger?: number;
   /** Wait until element enters viewport before printing words. */
   triggerOnView?: boolean;
+  /** Keep initial paint opaque so above-the-fold Hero LCP is never delayed. */
+  instantLcp?: boolean;
 }
 
 export function VaporType({
   text,
   className = "",
-  delay = 0.08,
-  wordStagger = 0.2,
-  charStagger = 0.022,
+  delay = 0.06,
+  wordStagger = 0.1,
   triggerOnView = false,
+  instantLcp = false,
 }: VaporTypeProps) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(containerRef, { once: true, margin: "-60px" });
@@ -30,15 +32,9 @@ export function VaporType({
 
   const shouldReveal = triggerOnView ? inView : true;
 
-  const wordEntries = useMemo(() => {
-    return text.split(" ").map((word, wordIdx) => ({
-      word,
-      wordIdx,
-      chars: Array.from(word),
-    }));
-  }, [text]);
+  const words = useMemo(() => text.split(" "), [text]);
 
-  if (prefersReducedMotion) {
+  if (prefersReducedMotion || instantLcp) {
     return <span className={className}>{text}</span>;
   }
 
@@ -47,40 +43,29 @@ export function VaporType({
       <span className="sr-only">{text}</span>
 
       <span aria-hidden="true">
-        {wordEntries.map(({ word, wordIdx, chars }) => (
+        {words.map((word, wordIdx) => (
           <Fragment key={`${word}-${wordIdx}`}>
-            <span className="inline-block whitespace-nowrap">
-              {chars.map((char, charIdx) => {
-                const printDelay =
-                  delay + wordIdx * wordStagger + charIdx * charStagger;
-
-                return (
-                  <motion.span
-                    key={`${char}-${charIdx}`}
-                    initial={{ opacity: 0, x: -5, y: 5, filter: "blur(6px)" }}
-                    animate={
-                      shouldReveal
-                        ? {
-                            opacity: 1,
-                            x: 0,
-                            y: 0,
-                            filter: "blur(0px)",
-                            transition: {
-                              duration: 0.42,
-                              delay: printDelay,
-                              ease: [0.22, 1, 0.36, 1],
-                            },
-                          }
-                        : { opacity: 0, x: -5, y: 5, filter: "blur(6px)" }
+            <motion.span
+              initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
+              animate={
+                shouldReveal
+                  ? {
+                      opacity: 1,
+                      y: 0,
+                      filter: "blur(0px)",
+                      transition: {
+                        duration: 0.36,
+                        delay: delay + wordIdx * wordStagger,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
                     }
-                    className="inline-block will-change-[transform,opacity,filter]"
-                  >
-                    {char}
-                  </motion.span>
-                );
-              })}
-            </span>
-            {wordIdx < wordEntries.length - 1 ? " " : null}
+                  : { opacity: 0, y: 6, filter: "blur(4px)" }
+              }
+              className="inline-block whitespace-nowrap"
+            >
+              {word}
+            </motion.span>
+            {wordIdx < words.length - 1 ? " " : null}
           </Fragment>
         ))}
       </span>

@@ -150,10 +150,12 @@ export function SpatialCanvas({
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let isVisible = true;
+    let rafId = 0;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = rect.width;
       height = rect.height;
       canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -164,6 +166,20 @@ export function SpatialCanvas({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const nextVisible = entries[0]?.isIntersecting ?? true;
+        if (nextVisible && !isVisible && !prefersReducedMotion) {
+          isVisible = true;
+          rafId = requestAnimationFrame(renderFrame);
+        } else {
+          isVisible = nextVisible;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    visibilityObserver.observe(canvas);
 
     let accentColor = "#3ecf8e";
     let mutedColor = "#9ba1a6";
@@ -254,9 +270,12 @@ export function SpatialCanvas({
       };
     };
 
-    let rafId = 0;
-
     const renderFrame = () => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
       if (width === 0 || height === 0) {
         rafId = requestAnimationFrame(renderFrame);
@@ -333,6 +352,7 @@ export function SpatialCanvas({
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      visibilityObserver.disconnect();
       themeObserver.disconnect();
       if (interactive) {
         canvas.removeEventListener("pointerdown", onPointerDown);

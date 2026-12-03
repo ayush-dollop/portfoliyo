@@ -8,6 +8,8 @@ import "./globals.css";
 import { resumeData } from "@/data/resume";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 
+const SITE_URL = "https://ayush-maali-portfolio.vercel.app";
+
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
@@ -29,26 +31,57 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ayush-maali-portfolio.vercel.app"),
-  title: `${resumeData.personal.name} — ${resumeData.personal.role}`,
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${resumeData.personal.name} — ${resumeData.personal.role}`,
+    template: `%s | ${resumeData.personal.name}`,
+  },
   description: resumeData.personal.summary,
   keywords: [
     "Ayush Maali",
     "Full Stack Developer",
     "MERN Stack Developer",
-    "React.js",
-    "Next.js",
+    "React.js Developer",
+    "Next.js Developer",
     "Node.js",
     "Express.js",
     "MongoDB",
+    "MySQL",
+    "Redis",
+    "BullMQ",
+    "Socket.IO",
     "Indore",
-    "Developer Resume",
+    "Software Developer Portfolio",
   ],
-  authors: [{ name: resumeData.personal.name }],
+  authors: [{ name: resumeData.personal.name, url: SITE_URL }],
+  creator: resumeData.personal.name,
+  publisher: resumeData.personal.name,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     title: `${resumeData.personal.name} — ${resumeData.personal.role}`,
     description: resumeData.personal.tagline,
+    url: SITE_URL,
+    siteName: `${resumeData.personal.name} Portfolio`,
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${resumeData.personal.name} — ${resumeData.personal.role}`,
+    description: resumeData.personal.tagline,
   },
 };
 
@@ -74,6 +107,30 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
+const PERSON_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: resumeData.personal.name,
+  jobTitle: resumeData.personal.role,
+  description: resumeData.personal.summary,
+  url: SITE_URL,
+  email: `mailto:${resumeData.personal.email}`,
+  telephone: resumeData.personal.phone,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Indore",
+    addressRegion: "MP",
+    addressCountry: "IN",
+  },
+  sameAs: [
+    resumeData.personal.links.github,
+    resumeData.personal.links.linkedin,
+  ],
+  knowsAbout: resumeData.skillCategories.flatMap((cat) =>
+    cat.items.map((item) => item.name)
+  ),
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -87,11 +144,21 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
+        />
       </head>
       <body
         className="min-h-screen antialiased selection:bg-accent selection:text-accent-foreground"
         suppressHydrationWarning
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-accent-foreground"
+        >
+          Skip to main content
+        </a>
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

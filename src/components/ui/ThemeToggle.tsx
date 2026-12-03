@@ -293,7 +293,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
         </span>
 
         {!compact ? (
-          <span className="hidden sm:inline font-mono text-[11px] font-medium text-text-muted">
+          <span className="hidden lg:inline font-mono text-[11px] font-medium text-text-muted">
             {currentOption.shortName}
           </span>
         ) : null}
