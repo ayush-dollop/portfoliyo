@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import { resumeData } from "@/data/resume";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { Preloader } from "@/components/ui/Preloader";
 
 const SITE_URL = "https://ayush-maali-portfolio.vercel.app";
 
@@ -159,7 +160,10 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <Preloader />
+          {children}
+        </MotionProvider>
       </body>
     </html>
   );
